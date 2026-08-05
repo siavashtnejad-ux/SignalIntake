@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="PubMed horizon-scanning dashboard for emerging ethical signals in biomedical science." />
+  <title>Ethical Horizon — PubMed Signal Scanner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">EH</div>
+        <div>
+          <strong>Ethical Horizon</strong>
+          <span>PubMed Signal Scanner</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard navigation">
+        <a class="active" href="#scanner"><span>⌁</span> Scanner</a>
+        <a href="#results"><span>◫</span> Evidence</a>
+        <a href="#method"><span>◇</span> Method</a>
+      </nav>
+
+      <div class="method-card" id="method">
+        <span class="method-label">Phase I model</span>
+        <h3>Signal classification</h3>
+        <p>Candidate papers are scored with transparent browser-side heuristics.</p>
+        <div class="method-item"><i></i><span>Maturity</span></div>
+        <div class="method-item"><i></i><span>Iran relevance</span></div>
+        <div class="method-item"><i></i><span>Ethical intensity</span></div>
+        <small>These scores are exploratory aids, not validated research instruments.</small>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span>NCBI E-utilities</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <span class="kicker">BIOMEDICAL FORESIGHT / PHASE I</span>
+          <h1>Horizon Scanning Dashboard</h1>
+        </div>
+        <a class="ncbi-link" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noreferrer">
+          Open PubMed ↗
+        </a>
+      </header>
+
+      <section class="scanner-panel" id="scanner">
+        <div class="panel-heading">
+          <div>
+            <h2>Scan PubMed for candidate signals</h2>
+            <p>Search broadly for emerging biomedical developments, then flag ethically relevant evidence.</p>
+          </div>
+          <div class="live-pill"><span></span> Live PubMed</div>
+        </div>
+
+        <form id="searchForm">
+          <div class="form-grid primary-grid">
+            <label>
+              Biomedical domain
+              <select id="domain">
+                <option value="ai">AI in biomedicine</option>
+                <option value="genomics">Genomics</option>
+                <option value="neurotech">Neurotechnology</option>
+                <option value="precision">Precision medicine</option>
+                <option value="reproductive">Reproductive technologies</option>
+                <option value="organoids">Organoid research</option>
+                <option value="digital">Digital health</option>
+                <option value="custom">Custom query</option>
+              </select>
+            </label>
+
+            <label class="query-field">
+              Additional query / focus
+              <input id="customQuery" type="text" placeholder="e.g. consent, synthetic embryo, clinical decision support" />
+            </label>
+
+            <button class="search-btn" id="searchBtn" type="submit">
+              <span class="search-icon">⌕</span>
+              <span>Scan PubMed</span>
+            </button>
+          </div>
+
+          <div class="form-grid secondary-grid">
+            <label>
+              From year
+              <input id="fromYear" type="number" min="1900" max="2100" value="2022" />
+            </label>
+
+            <label>
+              To year
+              <input id="toYear" type="number" min="1900" max="2100" />
+            </label>
+
+            <label>
+              Retrieve
+              <select id="retmax">
+                <option value="20">20 papers</option>
+                <option value="50" selected>50 papers</option>
+                <option value="100">100 papers</option>
+              </select>
+            </label>
+
+            <label>
+              Sort
+              <select id="sort">
+                <option value="pub_date" selected>Newest first</option>
+                <option value="relevance">Best match</option>
+              </select>
+            </label>
+
+            <label class="email-field">
+              NCBI contact email <span class="optional">(recommended)</span>
+              <input id="email" type="email" placeholder="researcher@example.org" autocomplete="email" />
+            </label>
+          </div>
+
+          <details class="query-preview">
+            <summary>Preview generated PubMed query</summary>
+            <code id="queryPreview"></code>
+          </details>
+        </form>
+      </section>
+
+      <section class="stats" aria-label="Scan summary">
+        <article>
+          <span>PubMed matches</span>
+          <strong id="totalMatches">—</strong>
+          <small>matching the generated query</small>
+        </article>
+        <article>
+          <span>Papers analyzed</span>
+          <strong id="analyzedCount">—</strong>
+          <small>retrieved in this scan</small>
+        </article>
+        <article>
+          <span>Candidate signals</span>
+          <strong id="signalCount">—</strong>
+          <small>heuristic score ≥ 35</small>
+        </article>
+        <article>
+          <span>Iran-relevant</span>
+          <strong id="iranCount">—</strong>
+          <small>Iran/Iranian mention detected</small>
+        </article>
+      </section>
+
+      <section class="results-section" id="results">
+        <div class="results-header">
+          <div>
+            <span class="kicker">EVIDENCE FEED</span>
+            <h2>Candidate signals & papers</h2>
+          </div>
+          <div class="result-actions">
+            <select id="signalFilter" aria-label="Filter by signal intensity">
+              <option value="all">All evidence</option>
+              <option value="high">High intensity</option>
+              <option value="medium">Medium intensity</option>
+              <option value="iran">Iran relevant</option>
+            </select>
+            <button id="exportBtn" class="ghost-btn" disabled>Export CSV</button>
+          </div>
+        </div>
+
+        <div id="message" class="message empty-state">
+          <div class="empty-icon">⌁</div>
+          <h3>Ready to scan</h3>
+          <p>Select a biomedical domain and run a search. Results will be retrieved directly from PubMed.</p>
+        </div>
+
+        <div id="resultsList" class="results-list" aria-live="polite"></div>
+      </section>
+
+      <footer>
+        <p>
+          Data source: PubMed / NCBI E-utilities. The dashboard does not reproduce full articles.
+          Abstracts and metadata remain subject to their source rights and NCBI policies.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <template id="paperTemplate">
+    <article class="paper-card">
+      <div class="paper-topline">
+        <div class="badges"></div>
+        <span class="paper-date"></span>
+      </div>
+      <h3 class="paper-title"></h3>
+      <p class="paper-meta"></p>
+      <p class="paper-abstract"></p>
+
+      <div class="signal-grid">
+        <div>
+          <span>Maturity</span>
+          <strong class="maturity-value"></strong>
+        </div>
+        <div>
+          <span>Iran relevance</span>
+          <strong class="iran-value"></strong>
+        </div>
+        <div>
+          <span>Ethical intensity</span>
+          <strong class="ethics-value"></strong>
+        </div>
+        <div>
+          <span>Signal score</span>
+          <strong class="score-value"></strong>
+        </div>
+      </div>
+
+      <div class="theme-row"></div>
+
+      <div class="paper-actions">
+        <a class="pubmed-btn" target="_blank" rel="noreferrer">View on PubMed ↗</a>
+        <button class="abstract-toggle" type="button">Expand abstract</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
